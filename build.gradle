@@ -4,7 +4,7 @@ plugins {
 
 group = 'rainyxin'
 version = '1.0.0'
-base { archivesName = 'ohmycamera-fabric-26.2' }
+base { archivesName = 'ohmycamera-fabric-26.3' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"

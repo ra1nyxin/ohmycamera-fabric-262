@@ -6,7 +6,6 @@ import net.minecraft.client.input.MouseButtonInfo;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -16,13 +15,9 @@ import rainyxin.ohmycamera.CameraState;
 public abstract class MouseMixin {
     @Shadow private double accumulatedDX;
     @Shadow private double accumulatedDY;
-    @Unique private double ohmycamera$x, ohmycamera$y;
-    @Unique private boolean ohmycamera$haveMouse;
-
     @Inject(method = "onMove", at = @At("HEAD"))
-    private void ohmycamera$move(long window, double x, double y, CallbackInfo ci) {
-        if (CameraState.active && ohmycamera$haveMouse && Minecraft.getInstance().gui.screen() == null) {
-            double dx = x - ohmycamera$x, dy = y - ohmycamera$y;
+    private void ohmycamera$move(long window, double x, double y, double dx, double dy, CallbackInfo ci) {
+        if (CameraState.active && Minecraft.getInstance().gui.screen() == null) {
             if (CameraState.rightDown) {
                 CameraState.roll += (float)(dx * 0.15);
                 CameraState.zoom = Math.clamp(CameraState.zoom * (float)Math.exp(-dy * 0.004), 0.2f, 5f);
@@ -31,7 +26,6 @@ public abstract class MouseMixin {
                 CameraState.pitch = Math.clamp(CameraState.pitch + (float)(dy * 0.15), -90f, 90f);
             }
         }
-        ohmycamera$x = x; ohmycamera$y = y; ohmycamera$haveMouse = true;
     }
 
     @Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
