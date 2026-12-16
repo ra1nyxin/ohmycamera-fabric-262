@@ -1,0 +1,7 @@
+# ohmycamera
+
+Minecraft 26.2 Fabric 客户端自由相机。输入 `/ohmycamera on` 开启，`/ohmycamera off` 关闭。WASD、空格、Shift 移动；鼠标控制视角，按住右键时左右倾斜、前后缩放。滚轮切换滤镜，中键恢复无滤镜，左键将照片复制到剪贴板。
+
+使用 `/ohmycamera set freecam speed 2` 调整移动速度。设置仅保留到游戏退出。服务器不需要安装模组；远离角色时只能看到已加载的区块和实体。
+
+项目使用 GitHub Actions 构建。需要 Java 25、Fabric Loader 和 Minecraft 26.2。

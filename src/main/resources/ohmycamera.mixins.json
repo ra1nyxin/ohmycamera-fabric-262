@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "rainyxin.ohmycamera.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["CameraMixin", "MouseMixin", "KeyboardInputMixin", "CommandMixin", "HudMixin", "GameRendererMixin"],
+  "injectors": {"defaultRequire": 1}
+}
