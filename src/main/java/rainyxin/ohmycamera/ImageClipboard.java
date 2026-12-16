@@ -54,8 +54,8 @@ public final class ImageClipboard {
                 });
                 Thread.ofVirtual().start(writer);
                 try {
+                    writer.get(10, TimeUnit.SECONDS);
                     if (!process.waitFor(10, TimeUnit.SECONDS)) throw new IOException("timed out");
-                    writer.get(2, TimeUnit.SECONDS);
                     if (process.exitValue() != 0) throw new IOException("exit code " + process.exitValue());
                     return;
                 } finally {

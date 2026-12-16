@@ -5,9 +5,9 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.SourceDataLine;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class CameraState {
@@ -16,6 +16,8 @@ public final class CameraState {
     public static double previousX, previousY, previousZ;
     public static float yaw, pitch, roll, zoom = 1;
     public static int filter;
+    private static net.minecraft.client.multiplayer.ClientLevel cameraLevel;
+    private static final SoundEvent SHUTTER = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("ohmycamera", "shutter"));
     private static final AtomicBoolean PHOTO_BUSY = new AtomicBoolean();
     public static final String[] FILTERS = {"none", "cinema", "fisheye", "contrast", "contrast_high", "soft", "blur_low", "blur_medium", "grayscale", "black_white", "tilt_shift", "warm", "cool", "vintage", "bloom", "bloom_strong", "bokeh_f14", "bokeh_f28", "bokeh_f56", "cyberpunk_neon", "cyberpunk_noir", "cyberpunk_glitch"};
     private CameraState() {}
@@ -24,24 +26,49 @@ public final class CameraState {
         String[] p = input.trim().split("\\s+");
         if (p.length == 0 || !p[0].equalsIgnoreCase("ohmycamera")) return false;
         Minecraft mc = Minecraft.getInstance();
+        if (p.length == 2 && p[1].equalsIgnoreCase("reset")) { reset(); message("Camera settings reset"); return true; }
         if (p.length == 2 && p[1].equalsIgnoreCase("off")) { active = false; rightDown = false; message("Camera off"); return true; }
         if (p.length == 2 && p[1].equalsIgnoreCase("on")) {
             if (mc.player == null) { message("Join a world first"); return true; }
             Vec3 pos = mc.player.getEyePosition(); x = previousX = pos.x; y = previousY = pos.y; z = previousZ = pos.z;
             if (!haveAngles) { yaw = mc.player.getYRot(); pitch = mc.player.getXRot(); haveAngles = true; }
-            active = true; message("Camera on"); return true;
+            cameraLevel = mc.level; active = true; message("Camera on"); return true;
         }
         if (p.length == 5 && p[1].equalsIgnoreCase("set") && p[2].equalsIgnoreCase("freecam") && p[3].equalsIgnoreCase("speed")) {
             try { double value = Double.parseDouble(p[4]); if (!Double.isFinite(value) || value <= 0 || value > 20) throw new NumberFormatException(); speed = value; message("Freecam speed: " + speed); }
             catch (NumberFormatException e) { message("Speed must be between 0 and 20"); }
             return true;
         }
-        message("Usage: /ohmycamera on|off or /ohmycamera set freecam speed <value>"); return true;
+        message("Usage: /ohmycamera on|off|reset or /ohmycamera set freecam speed <value>"); return true;
     }
 
     public static void message(String text) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) mc.player.sendSystemMessage(Component.literal(text));
+    }
+
+    public static void reset() {
+        Minecraft mc = Minecraft.getInstance();
+        speed = 1.0; zoom = 1.0f; roll = 0; filter = 0; rightDown = false; capture = false;
+        if (mc.player != null && mc.level != null) {
+            Vec3 pos = mc.player.getEyePosition();
+            x = previousX = pos.x; y = previousY = pos.y; z = previousZ = pos.z;
+            yaw = mc.player.getYRot(); pitch = mc.player.getXRot(); haveAngles = true;
+            if (active) cameraLevel = mc.level;
+        } else {
+            x = y = z = previousX = previousY = previousZ = 0;
+            yaw = pitch = 0; haveAngles = false; active = false; cameraLevel = null;
+        }
+    }
+
+    public static void checkWorld(Minecraft mc) {
+        if (active && (mc.level == null || mc.player == null || mc.level != cameraLevel)) {
+            active = false; rightDown = false; capture = false; cameraLevel = null;
+        }
+    }
+
+    public static void filterMessage() {
+        Minecraft.getInstance().gui.hud.setOverlayMessage(Component.literal("Filter: " + FILTERS[filter]), false);
     }
 
     public static void move(Input input) {
@@ -79,25 +106,6 @@ public final class CameraState {
     }
 
     private static void playShutter() {
-        Thread.ofVirtual().start(() -> {
-            try {
-                AudioFormat format = new AudioFormat(44100, 16, 1, true, false);
-                byte[] pcm = new byte[4410];
-                long noise = 1234567;
-                for (int i = 0; i < pcm.length / 2; i++) {
-                    noise = noise * 1664525 + 1013904223;
-                    double envelope = Math.exp(-i / 300.0);
-                    short sample = (short)(((noise >>> 16) % 65536 - 32768) * envelope * 0.35);
-                    pcm[i * 2] = (byte)sample;
-                    pcm[i * 2 + 1] = (byte)(sample >> 8);
-                }
-                try (SourceDataLine line = AudioSystem.getSourceDataLine(format)) {
-                    line.open(format);
-                    line.start();
-                    line.write(pcm, 0, pcm.length);
-                    line.drain();
-                }
-            } catch (Exception ignored) { }
-        });
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SHUTTER, 1.0f, 1.0f));
     }
 }
