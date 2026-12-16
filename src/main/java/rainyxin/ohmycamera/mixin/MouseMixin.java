@@ -28,10 +28,10 @@ public abstract class MouseMixin {
     private void ohmycamera$move(long window, double x, double y, double dx, double dy, CallbackInfo ci) {
         if (CameraState.active && Minecraft.getInstance().gui.screen() == null && ohmycamera$mouseReady) {
             if (CameraState.rightDown) {
-                CameraState.roll += (float)(dx * 0.15);
+                CameraState.roll = (float)Math.IEEEremainder(CameraState.roll + dx * 0.15, 360.0);
                 CameraState.zoom = Math.clamp(CameraState.zoom * (float)Math.exp(-dy * 0.004), 0.2f, 5f);
             } else {
-                CameraState.yaw += (float)(dx * 0.15);
+                CameraState.yaw = (float)Math.IEEEremainder(CameraState.yaw + dx * 0.15, 360.0);
                 CameraState.pitch = Math.clamp(CameraState.pitch + (float)(dy * 0.15), -90f, 90f);
             }
         }

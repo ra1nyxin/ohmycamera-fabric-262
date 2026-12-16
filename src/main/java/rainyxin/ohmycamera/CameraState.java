@@ -17,7 +17,7 @@ public final class CameraState {
     public static float yaw, pitch, roll, zoom = 1;
     public static int filter;
     private static final AtomicBoolean PHOTO_BUSY = new AtomicBoolean();
-    public static final String[] FILTERS = {"none", "cinema", "fisheye", "contrast", "contrast_high", "soft", "blur_low", "blur_medium", "grayscale", "black_white", "tilt_shift", "warm", "cool", "vintage"};
+    public static final String[] FILTERS = {"none", "cinema", "fisheye", "contrast", "contrast_high", "soft", "blur_low", "blur_medium", "grayscale", "black_white", "tilt_shift", "warm", "cool", "vintage", "bloom", "bloom_strong", "bokeh_f14", "bokeh_f28", "bokeh_f56", "cyberpunk_neon", "cyberpunk_noir", "cyberpunk_glitch"};
     private CameraState() {}
 
     public static boolean command(String input) {

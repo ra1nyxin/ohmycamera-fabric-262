@@ -26,6 +26,37 @@ vec3 blurred(vec2 uv, float radius) {
     return result / 16.0;
 }
 
+// Two concentric rings approximate a circular aperture in screen space.
+vec3 apertureBlur(vec2 uv, float radius) {
+    vec2 pixel = radius / InSize;
+    vec3 sum = texture(InSampler, uv).rgb * 2.0;
+    for (int i = 0; i < 12; i++) {
+        float angle = 6.28318530718 * (float(i) + 0.5) / 12.0;
+        vec2 direction = vec2(cos(angle), sin(angle));
+        sum += texture(InSampler, uv + direction * pixel * 0.5).rgb;
+        sum += texture(InSampler, uv + direction * pixel).rgb;
+    }
+    return sum / 26.0;
+}
+
+vec3 brightSample(vec2 uv) {
+    vec3 sampleColor = texture(InSampler, uv).rgb;
+    float brightness = max(max(sampleColor.r, sampleColor.g), sampleColor.b);
+    return sampleColor * smoothstep(0.55, 0.95, brightness);
+}
+
+vec3 bloomGlow(vec2 uv, float radius) {
+    vec2 pixel = radius / InSize;
+    vec3 sum = brightSample(uv) * 2.0;
+    for (int i = 0; i < 8; i++) {
+        float angle = 6.28318530718 * float(i) / 8.0;
+        vec2 direction = vec2(cos(angle), sin(angle));
+        sum += brightSample(uv + direction * pixel * 0.5);
+        sum += brightSample(uv + direction * pixel);
+    }
+    return sum / 18.0;
+}
+
 void main() {
     vec2 uv = texCoord;
     int mode = int(Mode + 0.5);
@@ -47,12 +78,36 @@ void main() {
     else if (mode == 7) color = blurred(uv, 4.0);
     else if (mode == 8) color = vec3(dot(color, vec3(0.2126, 0.7152, 0.0722)));
     else if (mode == 9) color = vec3(smoothstep(0.35, 0.65, dot(color, vec3(0.2126, 0.7152, 0.0722))));
-    else if (mode == 10) color = mix(color, blurred(uv, 5.0), smoothstep(0.12, 0.45, abs(uv.y - 0.5)));
+    else if (mode == 10) color = mix(color, apertureBlur(uv, 18.0), smoothstep(0.08, 0.35, abs(uv.y - 0.5)));
     else if (mode == 11) color *= vec3(1.08, 1.01, 0.90);
     else if (mode == 12) color *= vec3(0.90, 1.00, 1.10);
     else if (mode == 13) {
         float gray = dot(color, vec3(0.2126, 0.7152, 0.0722));
         color = mix(color, vec3(gray) * vec3(1.10, 1.00, 0.84), 0.45) * 0.9 + 0.06;
+    }
+    else if (mode == 14) color += bloomGlow(uv, 12.0) * 0.55;
+    else if (mode == 15) color += bloomGlow(uv, 22.0) * 1.1;
+    else if (mode >= 16 && mode <= 18) {
+        float radius = mode == 16 ? 18.0 : (mode == 17 ? 11.0 : 6.0);
+        float focus = smoothstep(0.10, 0.46, length((uv - 0.5) * vec2(1.0, 1.15)));
+        color = mix(color, apertureBlur(uv, radius), focus);
+    }
+    else if (mode == 19) {
+        color = (color - 0.5) * 1.18 + 0.5;
+        color *= vec3(1.12, 0.85, 1.25);
+        color += bloomGlow(uv, 10.0) * vec3(0.50, 0.16, 0.65);
+    }
+    else if (mode == 20) {
+        float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        color = mix(vec3(0.02, 0.03, 0.11), vec3(0.14, 0.85, 0.92), luminance);
+        color += bloomGlow(uv, 9.0) * vec3(0.24, 0.08, 0.30);
+        color *= 1.0 - 0.28 * smoothstep(0.20, 0.75, length(uv - 0.5));
+    }
+    else if (mode == 21) {
+        vec2 offset = vec2(3.0 / InSize.x, 0.0);
+        color = vec3(texture(InSampler, uv + offset).r, color.g, texture(InSampler, uv - offset).b);
+        color *= vec3(1.12, 0.90, 1.18);
+        color *= 0.94 + 0.06 * cos(uv.y * InSize.y * 3.14159265);
     }
     fragColor = vec4(clamp(color, 0.0, 1.0), original.a);
 }
