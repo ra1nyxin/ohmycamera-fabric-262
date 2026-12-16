@@ -29,7 +29,7 @@ public final class ImageClipboard {
         else throw new UnsupportedOperationException("Image clipboard supports Windows and macOS");
     }
 
-    private interface User32 extends StdCallLibrary {
+    public interface User32 extends StdCallLibrary {
         User32 INSTANCE = Native.load("user32", User32.class, W32APIOptions.DEFAULT_OPTIONS);
         Pointer GetForegroundWindow();
         boolean OpenClipboard(Pointer owner);
@@ -38,7 +38,7 @@ public final class ImageClipboard {
         Pointer SetClipboardData(int format, Pointer memory);
         boolean CloseClipboard();
     }
-    private interface Kernel32 extends StdCallLibrary {
+    public interface Kernel32 extends StdCallLibrary {
         Kernel32 INSTANCE = Native.load("kernel32", Kernel32.class, W32APIOptions.DEFAULT_OPTIONS);
         Pointer GlobalAlloc(int flags, SIZE_T bytes);
         Pointer GlobalLock(Pointer memory);
@@ -96,6 +96,7 @@ public final class ImageClipboard {
     }
 
     private static void setMac(byte[] png) {
+        NativeLibrary.getInstance("/System/Library/Frameworks/AppKit.framework/AppKit");
         NativeLibrary objc = NativeLibrary.getInstance("objc");
         Function getClass = objc.getFunction("objc_getClass"), selector = objc.getFunction("sel_registerName"), send = objc.getFunction("objc_msgSend");
         Pointer poolClass = getClass.invokePointer(new Object[]{"NSAutoreleasePool"});
