@@ -18,7 +18,10 @@ public abstract class CameraMixin {
     @Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
     private void ohmycamera$update(DeltaTracker delta, CallbackInfo ci) {
         if (!CameraState.active) return;
-        setPosition(CameraState.x, CameraState.y, CameraState.z);
+        float partial = Math.clamp(delta.getGameTimeDeltaPartialTick(false), 0f, 1f);
+        setPosition(CameraState.previousX + (CameraState.x - CameraState.previousX) * partial,
+            CameraState.previousY + (CameraState.y - CameraState.previousY) * partial,
+            CameraState.previousZ + (CameraState.z - CameraState.previousZ) * partial);
         setRotation(CameraState.yaw, CameraState.pitch);
         ((Camera)(Object)this).rotation().rotateZ((float)Math.toRadians(CameraState.roll));
         detached = true;

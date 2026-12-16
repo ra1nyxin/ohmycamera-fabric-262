@@ -5,20 +5,19 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
-import java.awt.Toolkit;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.awt.image.BufferedImage;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.SourceDataLine;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class CameraState {
     public static boolean active, haveAngles, rightDown, capture;
     public static double x, y, z, speed = 1.0;
+    public static double previousX, previousY, previousZ;
     public static float yaw, pitch, roll, zoom = 1;
     public static int filter;
-    public static final int[] FILTERS = {0, 0x30709aff, 0x30ffb060, 0x405a4030, 0x30404040, 0x30ff70b0};
+    private static final AtomicBoolean PHOTO_BUSY = new AtomicBoolean();
+    public static final String[] FILTERS = {"none", "cinema", "fisheye", "contrast", "contrast_high", "soft", "blur_low", "blur_medium", "grayscale", "black_white", "tilt_shift", "warm", "cool", "vintage"};
     private CameraState() {}
 
     public static boolean command(String input) {
@@ -28,7 +27,7 @@ public final class CameraState {
         if (p.length == 2 && p[1].equalsIgnoreCase("off")) { active = false; rightDown = false; message("Camera off"); return true; }
         if (p.length == 2 && p[1].equalsIgnoreCase("on")) {
             if (mc.player == null) { message("Join a world first"); return true; }
-            Vec3 pos = mc.player.getEyePosition(); x = pos.x; y = pos.y; z = pos.z;
+            Vec3 pos = mc.player.getEyePosition(); x = previousX = pos.x; y = previousY = pos.y; z = previousZ = pos.z;
             if (!haveAngles) { yaw = mc.player.getYRot(); pitch = mc.player.getXRot(); haveAngles = true; }
             active = true; message("Camera on"); return true;
         }
@@ -47,7 +46,8 @@ public final class CameraState {
 
     public static void move(Input input) {
         double forward = (input.forward() ? 1 : 0) - (input.backward() ? 1 : 0);
-        double side = (input.right() ? 1 : 0) - (input.left() ? 1 : 0);
+        previousX = x; previousY = y; previousZ = z;
+        double side = (input.left() ? 1 : 0) - (input.right() ? 1 : 0);
         double vertical = (input.jump() ? 1 : 0) - (input.shift() ? 1 : 0);
         double length = Math.sqrt(forward * forward + side * side + vertical * vertical);
         if (length == 0) return;
@@ -59,19 +59,23 @@ public final class CameraState {
 
     public static void takePhoto() {
         Minecraft mc = Minecraft.getInstance();
-        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
-            try (image) {
-                BufferedImage output = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
-                for (int yy = 0; yy < image.getHeight(); yy++) for (int xx = 0; xx < image.getWidth(); xx++) output.setRGB(xx, yy, image.getPixel(xx, yy));
-                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new Transferable() {
-                    public DataFlavor[] getTransferDataFlavors() { return new DataFlavor[]{DataFlavor.imageFlavor}; }
-                    public boolean isDataFlavorSupported(DataFlavor f) { return DataFlavor.imageFlavor.equals(f); }
-                    public Object getTransferData(DataFlavor f) throws java.awt.datatransfer.UnsupportedFlavorException { if (!isDataFlavorSupported(f)) throw new java.awt.datatransfer.UnsupportedFlavorException(f); return output; }
-                }, null);
-                playShutter();
-                mc.execute(() -> message("Photo copied to clipboard"));
-            } catch (Exception e) { mc.execute(() -> message("Clipboard failed: " + e.getMessage())); }
-        });
+        if (!PHOTO_BUSY.compareAndSet(false, true)) { message("A photo is already being copied"); return; }
+        playShutter();
+        try {
+            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> Thread.ofVirtual().start(() -> {
+                try (image) {
+                    WindowsClipboard.setImage(image.getWidth(), image.getHeight(), image.getPixels());
+                    mc.execute(() -> message("Photo copied to clipboard"));
+                } catch (Throwable e) {
+                    e.printStackTrace();
+                    mc.execute(() -> message("Clipboard failed: " + e.getClass().getSimpleName() + ": " + e.getMessage()));
+                } finally { PHOTO_BUSY.set(false); }
+            }));
+        } catch (Throwable e) {
+            PHOTO_BUSY.set(false);
+            e.printStackTrace();
+            message("Screenshot failed: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
     }
 
     private static void playShutter() {
