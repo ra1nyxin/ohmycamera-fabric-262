@@ -1,6 +1,6 @@
-# ohmycamera
+<img width="100%" height="100%" alt="image" src="https://github.com/user-attachments/assets/53b89e8e-3c6d-4a30-be53-1f1097262cc1" />
 
-ohmycamera 是一个 Minecraft Fabric 客户端拍照模组：用自由相机飞到想去的位置，调整画面倾斜和缩放，再选一个喜欢的滤镜。按下鼠标左键，照片就会进入系统剪贴板。
+### ohmycamera 是一个 Minecraft Fabric 客户端拍照模组：用自由相机飞到想去的位置，调整画面倾斜和缩放，再选一个喜欢的滤镜。按下鼠标左键，照片就会进入系统剪贴板。
 
 [![Release](https://img.shields.io/github/v/release/ra1nyxin/ohmycamera-fabric-262?include_prereleases&display_name=tag&style=flat-square&color=8b5cf6)](https://github.com/ra1nyxin/ohmycamera-fabric-262/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/ra1nyxin/ohmycamera-fabric-262/build.yml?branch=main&style=flat-square&label=build)](https://github.com/ra1nyxin/ohmycamera-fabric-262/actions/workflows/build.yml)
