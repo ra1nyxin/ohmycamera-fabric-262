@@ -1,6 +1,4 @@
-# ohmycamera 📷
-
-把镜头交给自己，找个喜欢的角度，拍下来就可以分享了。owo
+# ohmycamera
 
 ohmycamera 是一个 Minecraft Fabric 客户端拍照模组：用自由相机飞到想去的位置，调整画面倾斜和缩放，再选一个喜欢的滤镜。按下鼠标左键，照片就会进入系统剪贴板。
 
