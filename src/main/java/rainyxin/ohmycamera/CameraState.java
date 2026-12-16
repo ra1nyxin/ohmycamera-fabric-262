@@ -64,7 +64,7 @@ public final class CameraState {
         try {
             Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> Thread.ofVirtual().start(() -> {
                 try (image) {
-                    WindowsClipboard.setImage(image.getWidth(), image.getHeight(), image.getPixels());
+                    ImageClipboard.setImage(image.getWidth(), image.getHeight(), image.getPixels());
                     mc.execute(() -> message("Photo copied to clipboard"));
                 } catch (Throwable e) {
                     e.printStackTrace();
