@@ -11,17 +11,18 @@ ohmycamera 是一个 Minecraft Fabric 客户端拍照模组：用自由相机飞
 ![Fabric](https://img.shields.io/badge/Mod%20loader-Fabric-dbc8a4?style=flat-square)
 ![Client](https://img.shields.io/badge/Environment-client--side-4c9aff?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-25%2B-ED8B00?style=flat-square)
-![Clipboard](https://img.shields.io/badge/Image%20clipboard-Windows%20%7C%20macOS-ff69b4?style=flat-square)
+![Clipboard](https://img.shields.io/badge/Image%20clipboard-Windows%20%7C%20macOS%20%7C%20Linux-ff69b4?style=flat-square)
+![GLSL](https://img.shields.io/badge/Shaders-GLSL%20330-5686a5?style=flat-square)
 
 ## 可以做什么
 
 - **自由移动镜头**：脱离角色视角，使用键盘飞到适合构图的位置。
 - **调整构图**：按住鼠标右键，左右移动让画面倾斜，前后移动调整缩放。
 - **切换滤镜**：滚动鼠标滚轮切换滤镜，按下鼠标中键恢复无滤镜。
-- **拍照分享**：按下鼠标左键播放简易快门声，将画面复制到 Windows 或 macOS 图片剪贴板，无需保存临时图片文件。
+- **拍照分享**：按下鼠标左键播放简易快门声，将画面复制到 Windows、macOS 或 Linux 图片剪贴板，无需保存临时图片文件。
 - **客户端使用**：命令在客户端执行，不需要服务器安装模组，也不需要 OP 权限。
 
-滤镜目前有电影黑边、鱼眼、两档对比度、柔光、两档模糊、灰度、黑白、移轴、暖色、冷色和复古色调。
+滤镜包括电影黑边、鱼眼、对比度、柔光、模糊、灰度、黑白、移轴、暖色、冷色、复古、两档泛光、三档光圈风格模糊，以及霓虹、冷色和色散效果的赛博朋克滤镜。滤镜使用 GLSL 屏幕空间后处理；光圈和移轴模糊按画面位置模拟，并不读取真实场景深度。
 
 ## 安装
 
@@ -37,6 +38,8 @@ ohmycamera 是一个 Minecraft Fabric 客户端拍照模组：用自由相机飞
 4. 启动游戏，进入单人世界或服务器即可使用。
 
 两个游戏版本分别适配，请选择对应的文件；其他 Minecraft 版本不在当前支持范围内。游戏需要 Java 25 或更高版本。
+
+Linux 拍照需要桌面会话及剪贴板工具：Wayland 使用 `wl-copy`（通常由 `wl-clipboard` 包提供），X11 使用 `xclip`。同时可用时会先尝试 Wayland，再回退到 X11。
 
 ## 使用方法
 
@@ -79,8 +82,10 @@ flowchart LR
     H --> I{操作系统}
     I -->|Windows| J[PNG 和位图剪贴板]
     I -->|macOS| K[PNG 图片剪贴板]
+    I -->|Linux| M[wl-copy 或 xclip]
     J --> L[粘贴分享]
     K --> L
+    M --> L
 ```
 
 相机、滤镜和截图都在客户端处理；服务器不需要安装本模组。截图使用系统图片剪贴板，能否直接粘贴也取决于目标应用是否接受图片。

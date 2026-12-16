@@ -11,6 +11,11 @@ import com.sun.jna.win32.StdCallLibrary;
 import com.sun.jna.win32.W32APIOptions;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import javax.imageio.ImageIO;
 
 /** Native image clipboard without AWT's system clipboard or temporary files. */
@@ -26,7 +31,45 @@ public final class ImageClipboard {
         if (!ImageIO.write(image, "png", encoded)) throw new IllegalStateException("PNG encoder unavailable");
         if (Platform.isWindows()) setWindows(image, encoded.toByteArray());
         else if (Platform.isMac()) setMac(encoded.toByteArray());
-        else throw new UnsupportedOperationException("Image clipboard supports Windows and macOS");
+        else if (Platform.isLinux()) setLinux(encoded.toByteArray());
+        else throw new UnsupportedOperationException("Image clipboard supports Windows, macOS and Linux");
+    }
+
+    private static void setLinux(byte[] png) throws Exception {
+        boolean wayland = System.getenv("WAYLAND_DISPLAY") != null;
+        boolean x11 = System.getenv("DISPLAY") != null;
+        List<String[]> candidates = new ArrayList<>();
+        if (wayland) candidates.add(new String[]{"wl-copy", "--type", "image/png"});
+        if (x11) candidates.add(new String[]{"xclip", "-selection", "clipboard", "-t", "image/png", "-i"});
+        if (candidates.isEmpty()) throw new IOException("No Wayland or X11 display is available");
+        List<String> errors = new ArrayList<>();
+        for (String[] command : candidates) {
+            try {
+                Process process = new ProcessBuilder(command)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+                FutureTask<Void> writer = new FutureTask<>(() -> {
+                    try (var input = process.getOutputStream()) { input.write(png); }
+                    return null;
+                });
+                Thread.ofVirtual().start(writer);
+                try {
+                    if (!process.waitFor(10, TimeUnit.SECONDS)) throw new IOException("timed out");
+                    writer.get(2, TimeUnit.SECONDS);
+                    if (process.exitValue() != 0) throw new IOException("exit code " + process.exitValue());
+                    return;
+                } finally {
+                    if (process.isAlive()) process.destroyForcibly();
+                    writer.cancel(true);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw e;
+            } catch (Exception e) {
+                errors.add(command[0] + ": " + e.getClass().getSimpleName() + " " + e.getMessage());
+            }
+        }
+        throw new IOException("Install wl-clipboard (Wayland) or xclip (X11), and check display access: " + String.join("; ", errors));
     }
 
     public interface User32 extends StdCallLibrary {
