@@ -19,6 +19,12 @@ public abstract class MouseMixin {
     @Unique private double ohmycamera$x, ohmycamera$y;
     @Unique private boolean ohmycamera$haveMouse;
 
+    @Inject(method = {"grabMouse", "releaseMouse"}, at = @At("HEAD"))
+    private void ohmycamera$resetMouse(CallbackInfo ci) {
+        ohmycamera$haveMouse = false;
+        CameraState.rightDown = false;
+    }
+
     @Inject(method = "onMove", at = @At("HEAD"))
     private void ohmycamera$move(long window, double x, double y, CallbackInfo ci) {
         if (CameraState.active && ohmycamera$haveMouse && Minecraft.getInstance().gui.screen() == null) {

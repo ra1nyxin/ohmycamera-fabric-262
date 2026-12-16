@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ohmycamera",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "name": "ohmycamera",
   "authors": ["rainyxin"],
   "environment": "client",
