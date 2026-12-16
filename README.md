@@ -4,4 +4,4 @@ Minecraft 26.3 Fabric 客户端自由相机。输入 `/ohmycamera on` 开启，`
 
 使用 `/ohmycamera set freecam speed 2` 调整移动速度。设置仅保留到游戏退出。服务器不需要安装模组；远离角色时只能看到已加载的区块和实体。
 
-项目使用 GitHub Actions 构建。需要 Java 25、Fabric Loader 和 Minecraft 26.3。
+项目使用 GitHub Actions 构建。需要 Java 25、Fabric Loader、Fabric API 和 Minecraft 26.3。命令仅在客户端执行，不需要服务器安装模组或给予 OP 权限。

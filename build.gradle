@@ -3,12 +3,13 @@ plugins {
 }
 
 group = 'rainyxin'
-version = '1.0.0'
+version = '1.0.1'
 base { archivesName = 'ohmycamera-fabric-26.3' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 tasks.withType(JavaCompile).configureEach {
