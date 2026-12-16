@@ -51,7 +51,7 @@ public abstract class MouseMixin {
         int button = info.button();
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) CameraState.rightDown = action != GLFW.GLFW_RELEASE;
         if (action == GLFW.GLFW_PRESS && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) CameraState.capture = true;
-        if (action == GLFW.GLFW_PRESS && button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) CameraState.filter = 0;
+        if (action == GLFW.GLFW_PRESS && button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) { CameraState.filter = 0; CameraState.filterMessage(); }
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT || button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) ci.cancel();
     }
 
@@ -59,7 +59,7 @@ public abstract class MouseMixin {
     private void ohmycamera$scroll(long window, double horizontal, double vertical, CallbackInfo ci) {
         if (!CameraState.active || Minecraft.getInstance().gui.screen() != null || vertical == 0) return;
         CameraState.filter = Math.floorMod(CameraState.filter + (vertical > 0 ? 1 : -1), CameraState.FILTERS.length);
-        CameraState.message("Filter: " + CameraState.FILTERS[CameraState.filter]);
+        CameraState.filterMessage();
         ci.cancel();
     }
 }

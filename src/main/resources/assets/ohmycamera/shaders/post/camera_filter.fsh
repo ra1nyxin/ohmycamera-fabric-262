@@ -98,9 +98,9 @@ void main() {
     }
     else if (mode == 20) {
         float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
-        color = mix(vec3(0.02, 0.03, 0.11), vec3(0.14, 0.85, 0.92), luminance);
-        color += bloomGlow(uv, 9.0) * vec3(0.24, 0.08, 0.30);
-        color *= 1.0 - 0.28 * smoothstep(0.20, 0.75, length(uv - 0.5));
+        float noir = smoothstep(0.17, 0.82, luminance);
+        color = vec3(noir);
+        color *= 1.0 - 0.48 * smoothstep(0.18, 0.72, length(uv - 0.5));
     }
     else if (mode == 21) {
         vec2 offset = vec2(3.0 / InSize.x, 0.0);
