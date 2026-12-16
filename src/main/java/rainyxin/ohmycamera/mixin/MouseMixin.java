@@ -53,6 +53,7 @@ public abstract class MouseMixin {
     private void ohmycamera$scroll(long window, double horizontal, double vertical, CallbackInfo ci) {
         if (!CameraState.active || Minecraft.getInstance().gui.screen() != null || vertical == 0) return;
         CameraState.filter = Math.floorMod(CameraState.filter + (vertical > 0 ? 1 : -1), CameraState.FILTERS.length);
+        CameraState.message("Filter: " + CameraState.FILTERS[CameraState.filter]);
         ci.cancel();
     }
 }
