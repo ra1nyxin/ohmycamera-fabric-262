@@ -3,7 +3,7 @@ package rainyxin.ohmycamera.mixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -37,10 +37,10 @@ public abstract class MouseMixin {
     private void ohmycamera$button(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
         if (!CameraState.active || Minecraft.getInstance().gui.screen() != null) return;
         int button = info.button();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) CameraState.rightDown = action != GLFW.GLFW_RELEASE;
-        if (action == GLFW.GLFW_PRESS && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) CameraState.capture = true;
-        if (action == GLFW.GLFW_PRESS && button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) CameraState.filter = 0;
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT || button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) ci.cancel();
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT) CameraState.rightDown = action != InputConstants.RELEASE;
+        if (action == InputConstants.PRESS && button == InputConstants.MOUSE_BUTTON_LEFT) CameraState.capture = true;
+        if (action == InputConstants.PRESS && button == InputConstants.MOUSE_BUTTON_MIDDLE) CameraState.filter = 0;
+        if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT || button == InputConstants.MOUSE_BUTTON_MIDDLE) ci.cancel();
     }
 
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
