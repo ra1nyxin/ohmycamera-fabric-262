@@ -17,9 +17,9 @@ jobs:
           - minecraft: '26.2'
             ref: ${{ github.sha }}
           - minecraft: '26.3'
-            ref: cf71c4ac315ccd8b933dbeb4ca89a3975affaec7
+            ref: 01009285d131785f4f1cfd67c3da3a6171e1cc97
           - minecraft: '26.4'
-            ref: 3ebeec211de3425e4d62c355321a4620295f198a
+            ref: c21f3458cd1ff3e44339684fe43f07c2030c7768
     steps:
       - uses: actions/checkout@v4
         with:
