@@ -108,5 +108,15 @@ void main() {
         color *= vec3(1.12, 0.90, 1.18);
         color *= 0.94 + 0.06 * cos(uv.y * InSize.y * 3.14159265);
     }
+    else if (mode >= 29 && mode <= 33) {
+        float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        float grain = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        float vignette = 1.0 - 0.35 * smoothstep(0.25, 0.72, length(uv - 0.5));
+        if (mode == 29) color = (color - 0.5) * 0.90 + vec3(0.54, 0.51, 0.47) + grain * 0.045;
+        else if (mode == 30) color = mix(vec3(luma), vec3(luma) * vec3(1.18, 1.02, 0.79), 0.72) * vignette + grain * 0.10;
+        else if (mode == 31) color = mix(color, vec3(luma) * vec3(1.15, 1.02, 0.86), 0.52) * vignette + grain * 0.16;
+        else if (mode == 32) color = mix(color, vec3(luma) * vec3(1.24, 1.04, 0.80), 0.48) * vignette + grain * 0.04;
+        else color = mix(color, vec3(luma) * vec3(0.79, 1.02, 1.20), 0.48) * vignette + grain * 0.04;
+    }
     fragColor = vec4(clamp(color, 0.0, 1.0), original.a);
 }
