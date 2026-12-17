@@ -19,7 +19,7 @@ public final class CameraState {
     private static net.minecraft.client.multiplayer.ClientLevel cameraLevel;
     private static final SoundEvent SHUTTER = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("ohmycamera", "shutter"));
     private static final AtomicBoolean PHOTO_BUSY = new AtomicBoolean();
-    public static final String[] FILTERS = {"none", "cinema", "fisheye", "contrast", "contrast_high", "soft", "blur_low", "blur_medium", "grayscale", "black_white", "tilt_shift", "warm", "cool", "vintage", "bloom", "bloom_strong", "bokeh_f14", "bokeh_f28", "bokeh_f56", "cyberpunk_neon", "cyberpunk_noir", "cyberpunk_glitch", "vulkan_prism", "vulkan_neon", "vulkan_poster"};
+    public static final String[] FILTERS = {"none", "cinema", "fisheye", "contrast", "contrast_high", "soft", "blur_low", "blur_medium", "grayscale", "black_white", "tilt_shift", "warm", "cool", "vintage", "bloom", "bloom_strong", "bokeh_f14", "bokeh_f28", "bokeh_f56", "cyberpunk_neon", "cyberpunk_noir", "cyberpunk_glitch", "motion_blur", "motion_blur_strong", "trails", "trails_strong", "film", "old_film", "vintage_grain", "warm_vintage", "cool_vintage", "vulkan_prism", "vulkan_neon", "vulkan_poster"};
     private CameraState() {}
 
     public static boolean command(String input) {
@@ -73,8 +73,9 @@ public final class CameraState {
     }
 
     public static void cycleFilter(int direction) {
-        int limit = vulkanActive() ? FILTERS.length : FILTERS.length - 3;
-        filter = Math.floorMod(filter + direction, limit);
+        int next = filter;
+        do { next = Math.floorMod(next + direction, FILTERS.length); } while (!vulkanActive() && next >= FILTERS.length - 3);
+        filter = next;
         filterMessage();
     }
 
