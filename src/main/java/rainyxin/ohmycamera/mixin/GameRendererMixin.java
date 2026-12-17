@@ -24,6 +24,7 @@ public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V"))
     private void ohmycamera$filter(CallbackInfo ci) {
         int filter = CameraState.filter;
+        if (filter >= CameraState.FILTERS.length - 3 && !CameraState.vulkanActive()) { CameraState.filter = 0; return; }
         if (!CameraState.active || filter == 0 || filter == ohmycamera$failedFilter) return;
         try {
             Identifier id = Identifier.fromNamespaceAndPath("ohmycamera", "camera/" + CameraState.FILTERS[filter]);

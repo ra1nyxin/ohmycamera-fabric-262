@@ -109,5 +109,27 @@ void main() {
         color *= vec3(1.12, 0.90, 1.18);
         color *= 0.94 + 0.06 * cos(uv.y * InSize.y * 3.14159265);
     }
+    else if (mode == 22) {
+        vec2 centered = uv - 0.5;
+        float radius = length(centered);
+        vec2 bend = centered * (0.025 + radius * 0.075);
+        color = vec3(texture(InSampler, clamp(uv + bend, 0.0, 1.0)).r, color.g, texture(InSampler, clamp(uv - bend, 0.0, 1.0)).b);
+        color = (color - 0.5) * 1.3 + 0.5;
+        color += bloomGlow(uv, 20.0) * vec3(0.55, 0.25, 0.7);
+    }
+    else if (mode == 23) {
+        float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        vec3 cool = vec3(0.02, 0.08, 0.24) + lum * vec3(0.05, 0.82, 0.95);
+        vec3 hot = vec3(0.95, 0.04, 0.42) * smoothstep(0.45, 0.9, lum);
+        color = cool + hot + bloomGlow(uv, 16.0) * vec3(0.45, 0.22, 0.65);
+        color *= 0.88 + 0.12 * cos(uv.y * InSize.y * 3.14159265);
+    }
+    else if (mode == 24) {
+        vec3 levels = floor(color * 5.0 + 0.5) / 5.0;
+        vec2 d = 1.0 / InSize;
+        float edge = length(color - texture(InSampler, uv + vec2(d.x * 2.0, 0.0)).rgb)
+                   + length(color - texture(InSampler, uv + vec2(0.0, d.y * 2.0)).rgb);
+        color = mix(levels * vec3(1.18, 0.88, 1.12), vec3(0.02, 0.01, 0.08), smoothstep(0.12, 0.35, edge));
+    }
     fragColor = vec4(clamp(color, 0.0, 1.0), original.a);
 }
