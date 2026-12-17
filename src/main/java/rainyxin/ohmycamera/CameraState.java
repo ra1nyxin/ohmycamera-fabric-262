@@ -106,6 +106,6 @@ public final class CameraState {
     }
 
     private static void playShutter() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SHUTTER, 1.0f, 1.0f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(SHUTTER), 1.0f, 1.0f));
     }
 }
