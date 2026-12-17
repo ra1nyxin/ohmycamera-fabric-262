@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "ohmycamera",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "name": "ohmycamera",
   "authors": ["rainyxin"],
   "environment": "client",
   "entrypoints": {"client": ["rainyxin.ohmycamera.OhMyCameraClient"]},
   "mixins": ["ohmycamera.mixins.json"],
-  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "26.3", "java": ">=25"}
+  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "26.4", "java": ">=25"}
 }

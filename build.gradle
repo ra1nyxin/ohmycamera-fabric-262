@@ -3,8 +3,8 @@ plugins {
 }
 
 group = 'rainyxin'
-version = '1.0.5'
-base { archivesName = 'ohmycamera-fabric-26.3' }
+version = '1.0.6'
+base { archivesName = 'ohmycamera-fabric-26.4' }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
