@@ -7,7 +7,7 @@
 [![Downloads](https://img.shields.io/github/downloads/ra1nyxin/ohmycamera-fabric-262/total?style=flat-square&color=2ea44f)](https://github.com/ra1nyxin/ohmycamera-fabric-262/releases)
 [![License](https://img.shields.io/github/license/ra1nyxin/ohmycamera-fabric-262?style=flat-square&color=blue)](LICENSE)
 
-![Minecraft](https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3-62B47A?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3%20%7C%2026.4-62B47A?style=flat-square)
 ![Fabric](https://img.shields.io/badge/Mod%20loader-Fabric-dbc8a4?style=flat-square)
 ![Client](https://img.shields.io/badge/Environment-client--side-4c9aff?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-25%2B-ED8B00?style=flat-square)
@@ -22,7 +22,7 @@
 - **拍照分享**：按下鼠标左键播放简易快门声，将画面复制到 Windows、macOS 或 Linux 图片剪贴板，无需保存临时图片文件。
 - **客户端使用**：命令在客户端执行，不需要服务器安装模组，也不需要 OP 权限。
 
-滤镜包括电影黑边、鱼眼、对比度、柔光、模糊、灰度、黑白、移轴、暖色、冷色、复古、两档泛光、三档光圈风格模糊，以及霓虹、黑色电影和色散效果的赛博朋克滤镜。滤镜使用 GLSL 屏幕空间后处理；光圈和移轴模糊按画面位置模拟，并不读取真实场景深度。
+滤镜包括电影黑边、鱼眼、对比度、柔光、模糊、灰度、黑白、移轴、暖色、冷色、复古、两档泛光、三档光圈风格模糊，以及霓虹、黑色电影和色散效果的赛博朋克滤镜。26.4 在 Vulkan 后端下还提供棱镜、霓虹和海报效果；这些滤镜通过游戏的 Vulkan GPU 管线执行，其他后端不会显示。滤镜使用 GLSL 屏幕空间后处理；光圈和移轴模糊按画面位置模拟，并不读取真实场景深度。
 
 ## 安装
 
@@ -33,11 +33,12 @@
    | --- | --- |
    | 26.2 | `ohmycamera-fabric-26.2-<模组版本>.jar` |
    | 26.3 | `ohmycamera-fabric-26.3-<模组版本>.jar` |
+   | 26.4 | `ohmycamera-fabric-26.4-<模组版本>.jar` |
 
 3. 将 JAR 放进对应游戏实例的 `mods` 文件夹，并移除同一实例中旧版本的 ohmycamera。
 4. 启动游戏，进入单人世界或服务器即可使用。
 
-两个游戏版本分别适配，请选择对应的文件；其他 Minecraft 版本不在当前支持范围内。游戏需要 Java 25 或更高版本。
+各个游戏版本分别适配，请选择对应的文件；其他 Minecraft 版本不在当前支持范围内。游戏需要 Java 25 或更高版本。
 
 Linux 拍照需要桌面会话及剪贴板工具：Wayland 使用 `wl-copy`（通常由 `wl-clipboard` 包提供），X11 使用 `xclip`。同时可用时会先尝试 Wayland，再回退到 X11。
 
@@ -98,6 +99,7 @@ flowchart LR
 | --- | --- | --- |
 | `main` | 26.2 | Fabric Loader 0.19.3、Fabric API 0.154.2+26.2 |
 | `263` | 26.3 | Fabric Loader 0.20.1、Fabric API 0.164.0+26.3 |
+| `264` | 26.4 | Fabric Loader 0.20.1、Fabric API 0.169.4+26.4 |
 
 如果需要本地构建，请先准备 JDK 25 和 Gradle 9.8.2，然后在对应分支的项目目录执行：
 
@@ -105,7 +107,7 @@ flowchart LR
 gradle build
 ```
 
-构建产物位于 `build/libs/`。本地首次构建会下载游戏和构建依赖；工作流会分别构建两个版本，并上传各自的 JAR。
+构建产物位于 `build/libs/`。本地首次构建会下载游戏和构建依赖；工作流会分别构建三个版本，并上传各自的 JAR。
 
 ### 发布约定
 
@@ -113,9 +115,9 @@ gradle build
 
 发布新版本时：
 
-1. 更新并提交两个版本分支，确认 `main` 的工作流引用了要发布的 `263` 分支提交。
-2. 推送新的 `v*` 标签，让 GitHub Actions 构建两个 JAR 并创建预发布 Release。
-3. 确认新 Release 构建成功，且两个版本的 JAR 都已上传。
+1. 更新并提交三个版本分支，确认 `main` 的工作流引用了要发布的 `263` 和 `264` 分支提交。
+2. 推送新的 `v*` 标签，让 GitHub Actions 构建三个 JAR 并创建预发布 Release。
+3. 确认新 Release 构建成功，且三个版本的 JAR 都已上传。
 4. 删除旧 Release 和旧标签，确认最终只剩下最新的一个 Release 和一个标签。
 
 这个清理步骤需要在发布后执行；当前工作流不会自动删除旧 Release 或标签。
