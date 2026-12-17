@@ -44,10 +44,10 @@
       "inputs": [
         {
           "sampler_name": "In",
-          "target": "swap"
+          "target": "minecraft:main"
         }
       ],
-      "output": "minecraft:main",
+      "output": "history",
       "uniforms": {
         "BlitConfig": [
           {
@@ -69,10 +69,10 @@
       "inputs": [
         {
           "sampler_name": "In",
-          "target": "minecraft:main"
+          "target": "swap"
         }
       ],
-      "output": "history",
+      "output": "minecraft:main",
       "uniforms": {
         "BlitConfig": [
           {
