@@ -17,9 +17,9 @@ jobs:
           - minecraft: '26.2'
             ref: ${{ github.sha }}
           - minecraft: '26.3'
-            ref: 95dbe0c11622a2737243b61dc880821ab0bb57e2
+            ref: cf71c4ac315ccd8b933dbeb4ca89a3975affaec7
           - minecraft: '26.4'
-            ref: 134cfbeccd85b5c867ff69a0849427f37e121366
+            ref: 3ebeec211de3425e4d62c355321a4620295f198a
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +34,9 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y glslang-tools xvfb xauth xclip
-      - run: glslangValidator -S frag src/main/resources/assets/ohmycamera/shaders/post/camera_filter.fsh
+      - run: |
+          glslangValidator -S frag src/main/resources/assets/ohmycamera/shaders/post/camera_filter.fsh
+          glslangValidator -S frag src/main/resources/assets/ohmycamera/shaders/post/temporal_filter.fsh
       - run: xvfb-run -a gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
