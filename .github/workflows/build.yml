@@ -19,7 +19,7 @@ jobs:
           - minecraft: '26.3'
             ref: 4e5f73037b09c377d1b700b14547202c718db023
           - minecraft: '26.4'
-            ref: 20d6b98
+            ref: 20d6b98a8a6639852b38f632b87992060c386296
     steps:
       - uses: actions/checkout@v4
         with:
