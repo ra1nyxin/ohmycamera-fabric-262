@@ -47,6 +47,12 @@ public final class CameraState {
         if (mc.player != null) mc.player.sendSystemMessage(Component.literal(text));
     }
 
+    public static void resetView() {
+        double previousSpeed = speed;
+        reset();
+        speed = previousSpeed;
+    }
+
     public static void reset() {
         Minecraft mc = Minecraft.getInstance();
         speed = 1.0; zoom = 1.0f; roll = 0; filter = 0; rightDown = false; capture = false;
