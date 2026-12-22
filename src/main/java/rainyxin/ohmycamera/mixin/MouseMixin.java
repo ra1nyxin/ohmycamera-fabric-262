@@ -49,7 +49,7 @@ public abstract class MouseMixin {
         int button = info.button();
         if (button == InputConstants.MOUSE_BUTTON_RIGHT) CameraState.rightDown = action != InputConstants.RELEASE;
         if (action == InputConstants.PRESS && button == InputConstants.MOUSE_BUTTON_LEFT) CameraState.capture = true;
-        if (action == InputConstants.PRESS && button == InputConstants.MOUSE_BUTTON_MIDDLE) { CameraState.filter = 0; CameraState.filterMessage(); }
+        if (action == InputConstants.PRESS && button == InputConstants.MOUSE_BUTTON_MIDDLE) { CameraState.resetView(); CameraState.filterMessage(); }
         if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT || button == InputConstants.MOUSE_BUTTON_MIDDLE) ci.cancel();
     }
 
