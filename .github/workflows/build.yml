@@ -1,7 +1,7 @@
 name: Build and release
 on:
   push:
-    branches: ['264']
+    branches: ['2641']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
       - run: xvfb-run -a gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: ohmycamera-fabric-26.4
+          name: ohmycamera-fabric-26.4.1
           path: build/libs/*.jar
           if-no-files-found: error
   release:
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ohmycamera-fabric-26.4
+          name: ohmycamera-fabric-26.4.1
           path: dist
       - uses: softprops/action-gh-release@v2
         with:
