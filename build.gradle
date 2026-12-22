@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'rainyxin'
-version = '1.0.10'
+version = '1.0.11'
 base { archivesName = 'ohmycamera-fabric-26.2' }
 
 dependencies {
