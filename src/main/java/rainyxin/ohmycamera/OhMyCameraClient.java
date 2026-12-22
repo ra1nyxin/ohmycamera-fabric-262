@@ -2,7 +2,7 @@ package rainyxin.ohmycamera;
 
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -15,7 +15,7 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 public final class OhMyCameraClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        KeyMapping toggle = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        KeyMapping toggle = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.ohmycamera.toggle", InputConstants.KEY_F7,
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("ohmycamera", "controls"))));
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
