@@ -2,6 +2,10 @@ package rainyxin.ohmycamera;
 
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -11,7 +15,16 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 public final class OhMyCameraClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ClientTickEvents.START_CLIENT_TICK.register(CameraState::checkWorld);
+        KeyMapping toggle = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+            "key.ohmycamera.toggle", InputConstants.KEY_F7,
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("ohmycamera", "controls"))));
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            CameraState.checkWorld(client);
+            while (toggle.consumeClick()) {
+                if (client.player != null && client.level != null && client.gui.screen() == null)
+                    CameraState.command(CameraState.active ? "ohmycamera off" : "ohmycamera on");
+            }
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { CameraState.active = false; CameraState.rightDown = false; CameraState.capture = false; });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(literal("ohmycamera")
