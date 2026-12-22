@@ -17,11 +17,11 @@ jobs:
           - minecraft: '26.2'
             ref: ${{ github.sha }}
           - minecraft: '26.3'
-            ref: bc2309b8f817be5ccc789b2470bcf85b1eb1b67a
+            ref: f65a2d51d217016b3d9c7e94db2515c173b1aaf4
           - minecraft: '26.4'
-            ref: 1452ab2492994abd961d458106a33325a849f599
+            ref: ed64949782a347995c76e6b57ba15dc7fabab780
           - minecraft: '26.4.1'
-            ref: c77e76fb40d4116cd2ef1df4b690826bb8578f53
+            ref: d435f666a87b14a692de9e284e13617ad1076d36
     steps:
       - uses: actions/checkout@v4
         with:
