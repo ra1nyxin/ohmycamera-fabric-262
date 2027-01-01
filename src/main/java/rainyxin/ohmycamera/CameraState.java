@@ -16,6 +16,8 @@ public final class CameraState {
     public static double previousX, previousY, previousZ;
     public static float yaw, pitch, roll, zoom = 1;
     public static int filter;
+    public static boolean syncPos = true;
+    private static Vec3 followOrigin;
     private static net.minecraft.client.multiplayer.ClientLevel cameraLevel;
     private static final SoundEvent SHUTTER = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("ohmycamera", "shutter"));
     private static final AtomicBoolean PHOTO_BUSY = new AtomicBoolean();
@@ -26,20 +28,25 @@ public final class CameraState {
         String[] p = input.trim().split("\\s+");
         if (p.length == 0 || !p[0].equalsIgnoreCase("ohmycamera")) return false;
         Minecraft mc = Minecraft.getInstance();
+        if (p.length == 3 && p[1].equalsIgnoreCase("syncpos") && (p[2].equalsIgnoreCase("on") || p[2].equalsIgnoreCase("off"))) {
+            setSyncPos(p[2].equalsIgnoreCase("on"));
+            message("Position sync: " + (syncPos ? "on" : "off"));
+            return true;
+        }
         if (p.length == 2 && p[1].equalsIgnoreCase("reset")) { reset(); message("Camera settings reset"); return true; }
         if (p.length == 2 && p[1].equalsIgnoreCase("off")) { active = false; rightDown = false; message("Camera off"); return true; }
         if (p.length == 2 && p[1].equalsIgnoreCase("on")) {
             if (mc.player == null) { message("Join a world first"); return true; }
             Vec3 pos = mc.player.getEyePosition(); x = previousX = pos.x; y = previousY = pos.y; z = previousZ = pos.z;
             if (!haveAngles) { yaw = mc.player.getYRot(); pitch = mc.player.getXRot(); haveAngles = true; }
-            cameraLevel = mc.level; active = true; message("Camera on"); return true;
+            cameraLevel = mc.level; active = true; followOrigin = playerPosition(mc); message("Camera on"); return true;
         }
         if (p.length == 5 && p[1].equalsIgnoreCase("set") && p[2].equalsIgnoreCase("freecam") && p[3].equalsIgnoreCase("speed")) {
             try { double value = Double.parseDouble(p[4]); if (!Double.isFinite(value) || value <= 0 || value > 20) throw new NumberFormatException(); speed = value; message("Freecam speed: " + speed); }
             catch (NumberFormatException e) { message("Speed must be between 0 and 20"); }
             return true;
         }
-        message("Usage: /ohmycamera on|off|reset or /ohmycamera set freecam speed <value>"); return true;
+        message("Usage: /ohmycamera on|off|reset|syncpos on|off or /ohmycamera set freecam speed <value>"); return true;
     }
 
     public static void message(String text) {
@@ -49,18 +56,21 @@ public final class CameraState {
 
     public static void resetView() {
         double previousSpeed = speed;
+        boolean previousSync = syncPos;
         reset();
         speed = previousSpeed;
+        syncPos = previousSync;
     }
 
     public static void reset() {
         Minecraft mc = Minecraft.getInstance();
+        syncPos = true; followOrigin = null;
         speed = 1.0; zoom = 1.0f; roll = 0; filter = 0; rightDown = false; capture = false;
         if (mc.player != null && mc.level != null) {
             Vec3 pos = mc.player.getEyePosition();
             x = previousX = pos.x; y = previousY = pos.y; z = previousZ = pos.z;
             yaw = mc.player.getYRot(); pitch = mc.player.getXRot(); haveAngles = true;
-            if (active) cameraLevel = mc.level;
+            if (active) { cameraLevel = mc.level; followOrigin = playerPosition(mc); }
         } else {
             x = y = z = previousX = previousY = previousZ = 0;
             yaw = pitch = 0; haveAngles = false; active = false; cameraLevel = null;
@@ -69,7 +79,7 @@ public final class CameraState {
 
     public static void checkWorld(Minecraft mc) {
         if (active && (mc.level == null || mc.player == null || mc.level != cameraLevel)) {
-            active = false; rightDown = false; capture = false; cameraLevel = null;
+            active = false; rightDown = false; capture = false; cameraLevel = null; followOrigin = null;
         }
     }
 
@@ -83,6 +93,31 @@ public final class CameraState {
         do { next = Math.floorMod(next + direction, FILTERS.length); } while (!vulkanActive() && next >= FILTERS.length - 3);
         filter = next;
         filterMessage();
+    }
+
+    private static Vec3 playerPosition(Minecraft mc) {
+        float partial = Math.clamp(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), 0f, 1f);
+        return mc.player.getPosition(partial);
+    }
+
+    public static Vec3 followOffset(float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!active || !syncPos || followOrigin == null || mc.player == null || mc.level != cameraLevel) return Vec3.ZERO;
+        return mc.player.getPosition(partial).subtract(followOrigin);
+    }
+
+    private static void setSyncPos(boolean enabled) {
+        if (syncPos == enabled) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (active && mc.player != null && mc.level == cameraLevel) {
+            if (syncPos && followOrigin != null) {
+                Vec3 offset = playerPosition(mc).subtract(followOrigin);
+                x += offset.x; y += offset.y; z += offset.z;
+                previousX += offset.x; previousY += offset.y; previousZ += offset.z;
+            }
+            followOrigin = enabled ? playerPosition(mc) : null;
+        } else followOrigin = null;
+        syncPos = enabled;
     }
 
     public static void filterMessage() {
