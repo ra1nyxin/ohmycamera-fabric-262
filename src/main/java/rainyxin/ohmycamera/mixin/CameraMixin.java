@@ -19,9 +19,10 @@ public abstract class CameraMixin {
     private void ohmycamera$update(DeltaTracker delta, CallbackInfo ci) {
         if (!CameraState.active) return;
         float partial = Math.clamp(delta.getGameTimeDeltaPartialTick(false), 0f, 1f);
-        setPosition(CameraState.previousX + (CameraState.x - CameraState.previousX) * partial,
-            CameraState.previousY + (CameraState.y - CameraState.previousY) * partial,
-            CameraState.previousZ + (CameraState.z - CameraState.previousZ) * partial);
+        var follow = CameraState.followOffset(partial);
+        setPosition(CameraState.previousX + (CameraState.x - CameraState.previousX) * partial + follow.x,
+            CameraState.previousY + (CameraState.y - CameraState.previousY) * partial + follow.y,
+            CameraState.previousZ + (CameraState.z - CameraState.previousZ) * partial + follow.z);
         setRotation(CameraState.yaw, CameraState.pitch);
         ((Camera)(Object)this).rotation().rotateZ((float)Math.toRadians(CameraState.roll));
         detached = true;
